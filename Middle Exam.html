@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sessions 1–10 Checkpoint Exam | HTML, CSS & JavaScript</title>
+  <!-- Load Google Fonts: Inter for UI and Fira Code for code blocks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Configure Tailwind to use class-based dark mode and Inter/Fira Code fonts
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['Fira Code', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Smooth scrolling and subtle custom scrollbars */
+    html {
+      scroll-behavior: smooth;
+    }
+    .code-line-highlight {
+      background: rgba(239, 68, 68, 0.14);
+      border-left: 3px solid #ef4444;
+    }
+    .code-line-fixed {
+      background: rgba(34, 197, 94, 0.14);
+      border-left: 3px solid #22c55e;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans transition-colors duration-300 selection:bg-sky-500 selection:text-white">
+
+  <!-- Toast Notification Banner (Replaces alert() for copy confirmations & notices) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300 bg-slate-900 dark:bg-sky-500 text-white dark:text-slate-950 font-semibold px-5 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-sm">
+    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="toastMessage">Copied to clipboard!</span>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/85 dark:bg-slate-900/85 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center text-white font-extrabold text-lg shadow-md">
+          &lt;/&gt;
+        </div>
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">Sessions 1–10 Checkpoint</span>
+          <h1 class="text-sm sm:text-base font-bold leading-tight">HTML, CSS &amp; JavaScript Exam</h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Live Timer Badge (Visible during exam) -->
+        <div id="timerBadge" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs sm:text-sm font-mono font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+          <svg class="w-4 h-4 text-sky-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10" />
+            <path stroke-linecap="round" d="M12 6v6l4 2" />
+          </svg>
+          <span id="timerDisplay">00:00</span>
+        </div>
+
+        <!-- Dark / Light Mode Toggle (Showcasing Lesson 12 concept!) -->
+        <button id="themeToggleBtn" type="button" aria-label="Toggle color theme" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">
+          <!-- Sun icon (shown in dark mode) -->
+          <svg id="sunIcon" class="w-5 h-5 block dark:block hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4" />
+            <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+          </svg>
+          <!-- Moon icon (shown in light mode) -->
+          <svg id="moonIcon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Sticky Progress Bar (Visible during exam) -->
+    <div id="progressWrapper" class="hidden bg-slate-100 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-between text-xs font-medium text-slate-600 dark:text-slate-400">
+        <span id="progressText">0 of 15 answered</span>
+        <span id="progressPercent">0%</span>
+      </div>
+      <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800">
+        <div id="progressBar" class="h-full bg-gradient-to-r from-sky-400 to-indigo-500 transition-all duration-300" style="width: 0%"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+
+    <!-- ==================== SCREEN 1: WELCOME / START SCREEN ==================== -->
+    <section id="startScreen" class="max-w-2xl mx-auto">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl p-6 sm:p-10">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-500/10 text-sky-600 dark:text-sky-400 text-xs font-bold mb-5">
+          <span>Mid-Course Assessment</span>
+          <span>•</span>
+          <span>Sessions 1 to 10</span>
+        </div>
+
+        <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-3">
+          Ready to Test Your Web Dev Skills?
+        </h2>
+        <p class="text-slate-600 dark:text-slate-400 text-sm sm:text-base leading-relaxed mb-8">
+          This checkpoint exam verifies everything you built across the first 10 sessions—from VS Code shortcuts and semantic HTML to Flexbox layouts, responsive media queries, and JavaScript variables.
+        </p>
+
+        <!-- Exam Breakdown Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mb-8">
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/70">
+            <div class="text-2xl font-extrabold text-sky-500 mb-1">10</div>
+            <div class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Concept MCQs</div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">HTML, CSS &amp; JS basics</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/70">
+            <div class="text-2xl font-extrabold text-indigo-500 mb-1">5</div>
+            <div class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Code Bug Fixes</div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Spot &amp; repair real bugs</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/70">
+            <div class="text-2xl font-extrabold text-emerald-500 mb-1">80%</div>
+            <div class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Passing Goal</div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">12 / 15 points to pass</p>
+          </div>
+        </div>
+
+        <!-- Student Name Input Form -->
+        <form id="startForm" class="space-y-4" novalidate>
+          <div>
+            <label for="studentNameInput" class="block text-sm font-semibold mb-2">
+              Enter Your Full Name <span class="text-rose-500">*</span>
+            </label>
+            <input
+              id="studentNameInput"
+              type="text"
+              placeholder="e.g., Alex Mercer"
+              autocomplete="name"
+              class="w-full px-4 py-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500 text-sm sm:text-base transition"
+            />
+            <!-- Inline validation error (Never uses alert()) -->
+            <p id="nameError" class="hidden text-rose-500 text-xs font-medium mt-2">
+              Please enter your name so it appears on your completion scorecard.
+            </p>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-bold text-base shadow-lg shadow-sky-500/25 transition transform active:scale-[0.99] flex items-center justify-center gap-2"
+          >
+            <span>Start the Exam</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 2: ACTIVE EXAM ==================== -->
+    <section id="examScreen" class="hidden space-y-10">
+
+      <!-- Part 1 Header -->
+      <div>
+        <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400 mb-1">
+          <span>Part 1 of 2</span>
+          <span>•</span>
+          <span>10 Points</span>
+        </div>
+        <h2 class="text-2xl font-extrabold">Core Concepts &amp; Shortcuts</h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+          Select the single best answer for each question covering Sessions 1 through 10.
+        </p>
+      </div>
+
+      <!-- Part 1 Questions Container (Populated by JS) -->
+      <div id="mcqContainer" class="space-y-6"></div>
+
+      <!-- Divider -->
+      <hr class="border-slate-200 dark:border-slate-800" />
+
+      <!-- Part 2 Header: Practical VS Code Bug Hunt -->
+      <div>
+        <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">
+          <span>Part 2 of 2</span>
+          <span>•</span>
+          <span>5 Points</span>
+        </div>
+        <h2 class="text-2xl font-extrabold">Practical Code Review: Fix the 5 Bugs</h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+          Inspect the student's <code class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono text-xs">index.html</code> and <code class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono text-xs">style.css</code> below. Five lines are highlighted in red—choose the right fix for each bug.
+        </p>
+      </div>
+
+      <!-- Simulated VS Code Window Showing the 5 Highlighted Bugs -->
+      <div class="rounded-3xl overflow-hidden border border-slate-300 dark:border-slate-800 bg-slate-900 text-slate-100 shadow-2xl">
+        <!-- VS Code Title Bar -->
+        <div class="px-4 py-3 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+            <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+            <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+            <span class="ml-2 text-xs font-mono text-slate-400">my-portfolio — Visual Studio Code</span>
+          </div>
+          <span class="text-[11px] font-mono px-2.5 py-0.5 rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/30">
+            5 Bugs Detected
+          </span>
+        </div>
+
+        <!-- Two-Column Code Preview -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-800 font-mono text-xs sm:text-sm leading-relaxed">
+          <!-- index.html snippet -->
+          <div class="p-4 sm:p-5 overflow-x-auto">
+            <div class="text-xs font-semibold text-sky-400 mb-3 pb-2 border-b border-slate-800 flex items-center justify-between">
+              <span>index.html</span>
+              <span class="text-slate-500">Bugs #1, #2, #3</span>
+            </div>
+            <pre class="space-y-1"><code><span class="text-slate-500"> 1</span> &lt;!DOCTYPE html&gt;
+<span class="text-slate-500"> 2</span> &lt;html lang="en"&gt;
+<span class="text-slate-500"> 3</span> &lt;head&gt;
+<span class="text-slate-500"> 4</span>   &lt;title&gt;My Portfolio&lt;/title&gt;
+<span class="block px-2 py-0.5 rounded code-line-highlight text-rose-200"><span class="text-rose-400 font-bold"> 5</span>   &lt;script src="script.js"&gt;&lt;/script&gt;  <span class="text-rose-400 text-xs">// BUG #1</span></span>
+<span class="text-slate-500"> 6</span> &lt;/head&gt;
+<span class="text-slate-500"> 7</span> &lt;body&gt;
+<span class="text-slate-500"> 8</span>   &lt;header&gt;
+<span class="block px-2 py-0.5 rounded code-line-highlight text-rose-200"><span class="text-rose-400 font-bold"> 9</span>     &lt;img src="avatar.png"&gt;            <span class="text-rose-400 text-xs">// BUG #2</span></span>
+<span class="text-slate-500">10</span>     &lt;h1&gt;Alex Mercer&lt;/h1&gt;
+<span class="block px-2 py-0.5 rounded code-line-highlight text-rose-200"><span class="text-rose-400 font-bold">11</span>     &lt;a href="https://github.com" target="blank"&gt;GitHub&lt;/a&gt; <span class="text-rose-400 text-xs">// BUG #3</span></span>
+<span class="text-slate-500">12</span>   &lt;/header&gt;
+<span class="text-slate-500">13</span>   &lt;main&gt;
+<span class="text-slate-500">14</span>     &lt;div class="projects-grid"&gt;
+<span class="text-slate-500">15</span>       &lt;div class="project-card"&gt;Project 1&lt;/div&gt;
+<span class="text-slate-500">16</span>       &lt;div class="project-card"&gt;Project 2&lt;/div&gt;
+<span class="text-slate-500">17</span>     &lt;/div&gt;
+<span class="text-slate-500">18</span>   &lt;/main&gt;
+<span class="text-slate-500">19</span> &lt;/body&gt;
+<span class="text-slate-500">20</span> &lt;/html&gt;</code></pre>
+          </div>
+
+          <!-- style.css snippet -->
+          <div class="p-4 sm:p-5 overflow-x-auto">
+            <div class="text-xs font-semibold text-indigo-400 mb-3 pb-2 border-b border-slate-800 flex items-center justify-between">
+              <span>style.css</span>
+              <span class="text-slate-500">Bugs #4, #5</span>
+            </div>
+            <pre class="space-y-1"><code><span class="text-slate-500"> 1</span> body {
+<span class="text-slate-500"> 2</span>   background-color: #0f172a;
+<span class="text-slate-500"> 3</span>   color: #f8fafc;
+<span class="text-slate-500"> 4</span> }
+<span class="text-slate-500"> 5</span>
+<span class="block px-2 py-0.5 rounded code-line-highlight text-rose-200"><span class="text-rose-400 font-bold"> 6</span> .projects-grid { /* Missing Flexbox! */ <span class="text-rose-400 text-xs">/* BUG #4 */</span></span>
+<span class="text-slate-500"> 7</span>   flex-wrap: wrap;
+<span class="text-slate-500"> 8</span>   gap: 20px;
+<span class="text-slate-500"> 9</span> }
+<span class="text-slate-500">10</span>
+<span class="text-slate-500">11</span> header img {
+<span class="text-slate-500">12</span>   width: 120px;
+<span class="text-slate-500">13</span>   height: 120px;
+<span class="block px-2 py-0.5 rounded code-line-highlight text-rose-200"><span class="text-rose-400 font-bold">14</span>   border-radius: 50px;                <span class="text-rose-400 text-xs">/* BUG #5 */</span></span>
+<span class="text-slate-500">15</span> }</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Part 2 Bug Fix Questions Container (Populated by JS) -->
+      <div id="bugContainer" class="space-y-6"></div>
+
+      <!-- Unanswered Warning Box (Shown if student clicks Submit with blank answers) -->
+      <div id="unansweredWarning" class="hidden p-5 rounded-2xl bg-amber-500/10 border border-amber-500/40 text-amber-800 dark:text-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="text-sm">
+          <p class="font-bold">You still have <span id="unansweredCount">0</span> unanswered question(s)!</p>
+          <p class="text-xs opacity-90 mt-0.5">Unanswered items count as 0 points. Do you want to submit anyway?</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="jumpUnansweredBtn" type="button" class="px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 font-semibold text-xs transition">
+            Jump to First Blank
+          </button>
+          <button id="forceSubmitBtn" type="button" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition">
+            Submit Anyway
+          </button>
+        </div>
+      </div>
+
+      <!-- Submit Exam Action Bar -->
+      <div class="pt-2 pb-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <p class="text-xs text-slate-500 dark:text-slate-400">
+          Review your choices carefully before submitting for grading.
+        </p>
+        <button
+          id="submitExamBtn"
+          type="button"
+          class="w-full sm:w-auto py-4 px-8 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-bold text-base shadow-lg shadow-emerald-500/25 transition transform active:scale-[0.99]"
+        >
+          Submit Exam &amp; See Score
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 3: RESULTS & REVIEW ==================== -->
+    <section id="resultScreen" class="hidden space-y-8">
+
+      <!-- Scorecard Hero Card -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl p-6 sm:p-10 text-center">
+        <div id="resultBadge" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider mb-4">
+          <!-- Populated dynamically -->
+        </div>
+
+        <h2 id="resultStudentHeading" class="text-2xl sm:text-3xl font-extrabold mb-2">
+          Great effort, Student!
+        </h2>
+        <p id="resultSubtext" class="text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-xl mx-auto mb-8">
+          Here is your official score breakdown across Sessions 1–10.
+        </p>
+
+        <!-- Score Metrics Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 max-w-2xl mx-auto mb-8">
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <div id="finalScoreText" class="text-2xl sm:text-3xl font-extrabold text-sky-500">0 / 15</div>
+            <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">Total Points</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <div id="finalPercentText" class="text-2xl sm:text-3xl font-extrabold text-indigo-500">0%</div>
+            <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">Percentage</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <div id="finalTimeText" class="text-2xl sm:text-3xl font-extrabold text-emerald-500">00:00</div>
+            <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">Time Taken</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <div id="finalStatusText" class="text-2xl sm:text-3xl font-extrabold text-amber-500">PASS</div>
+            <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">Status</div>
+          </div>
+        </div>
+
+        <!-- Action Buttons: Copy Result for Udemy & Retake -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button
+            id="copyResultBtn"
+            type="button"
+            class="w-full sm:w-auto py-3.5 px-6 rounded-2xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm shadow-lg shadow-sky-500/20 transition flex items-center justify-center gap-2"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <rect x="9" y="9" width="13" height="13" rx="2" />
+              <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+            </svg>
+            <span>Copy Score Summary to Share</span>
+          </button>
+
+          <button
+            id="retakeBtn"
+            type="button"
+            class="w-full sm:w-auto py-3.5 px-6 rounded-2xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 font-bold text-sm transition"
+          >
+            Retake Exam
+          </button>
+        </div>
+      </div>
+
+      <!-- Detailed Answer Review Section -->
+      <div>
+        <h3 class="text-xl font-extrabold mb-4">Detailed Answer Key &amp; Explanations</h3>
+        <div id="reviewContainer" class="space-y-4"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 py-6 text-center text-xs text-slate-500 dark:text-slate-400">
+    HTML, CSS, JavaScript &amp; GitHub Course • Sessions 1–10 Checkpoint Exam
+  </footer>
+
+  <!-- ==================== JAVASCRIPT EXAM ENGINE ==================== -->
+  <script>
+    /**
+     * Exam Question Bank (15 Total Questions: 10 Concept MCQs + 5 Code Bug Fixes)
+     * Every question maps directly to Sessions 1–10 of the course.
+     */
+    const EXAM_QUESTIONS = [
+      // --- PART 1: MULTIPLE CHOICE (10 QUESTIONS) ---
+      {
+        id: 1,
+        part: 'mcq',
+        session: 'Sessions 1–3',
+        question: 'In Visual Studio Code, which keyboard shortcut generates the complete HTML5 boilerplate skeleton inside an empty <code>index.html</code> file?',
+        options: [
+          'Ctrl + S followed by Enter',
+          'Shift + 1 (!) followed by Tab',
+          'Ctrl + Shift + X followed by Tab',
+          'Alt + Shift + F followed by Enter'
+        ],
+        correctIndex: 1,
+        explanation: 'Typing Shift + 1 (!) triggers VS Code’s Emmet abbreviation, and pressing Tab expands it into the full <!DOCTYPE html>, <head>, and <body> structure.'
+      },
+      {
+        id: 2,
+        part: 'mcq',
+        session: 'Session 2–3',
+        question: 'You want to display a numbered list of your "Top 3 Coding Goals" where order matters. Which HTML tags should you use?',
+        options: [
+          '<ul> wrapping <li> items',
+          '<ol> wrapping <p> paragraphs',
+          '<ol> wrapping <li> items',
+          '<list> wrapping <item> tags'
+        ],
+        correctIndex: 2,
+        explanation: '<ol> stands for Ordered List (numbered 1, 2, 3), and every item inside it must be wrapped in an <li> (List Item) tag.'
+      },
+      {
+        id: 3,
+        part: 'mcq',
+        session: 'Session 3',
+        question: 'Which attribute should you add to an <a> link tag so the website opens in a brand-new browser tab?',
+        options: [
+          'target="_blank"',
+          'href="_new"',
+          'open="new-tab"',
+          'rel="external-tab"'
+        ],
+        correctIndex: 0,
+        explanation: 'Adding target="_blank" instructs the browser to open the linked URL in a new tab instead of replacing your current page.'
+      },
+      {
+        id: 4,
+        part: 'mcq',
+        session: 'Session 5',
+        question: 'Where and how do you properly connect an external <code>style.css</code> file to your <code>index.html</code> page?',
+        options: [
+          '<style src="style.css"> inside <body>',
+          '\u003Cscript src="style.css">\u003C/script> before </body>',
+          '<css href="style.css"> inside <footer>',
+          '<link rel="stylesheet" href="style.css"> inside <head>'
+        ],
+        correctIndex: 3,
+        explanation: 'External stylesheets are always linked inside the <head> section using <link rel="stylesheet" href="style.css"> so styles load before the page renders.'
+      },
+      {
+        id: 5,
+        part: 'mcq',
+        session: 'Session 6',
+        question: 'In the CSS Box Model, which property adds breathing room <em>inside</em> a project card between its border and its text?',
+        options: [
+          'margin',
+          'padding',
+          'gap',
+          'border-spacing'
+        ],
+        correctIndex: 1,
+        explanation: 'padding creates space inside the element’s border around its content, whereas margin creates space outside the border between separate elements.'
+      },
+      {
+        id: 6,
+        part: 'mcq',
+        session: 'Session 7',
+        question: 'How do you turn a square <code>120px</code> by <code>120px</code> profile photo into a perfect circle in CSS?',
+        options: [
+          'border-radius: 50%;',
+          'box-shadow: 50%;',
+          'border-style: round;',
+          'transform: circle(120px);'
+        ],
+        correctIndex: 0,
+        explanation: 'Setting border-radius: 50%; on an element with equal width and height curves all four corners into a complete circle.'
+      },
+      {
+        id: 7,
+        part: 'mcq',
+        session: 'Session 8',
+        question: 'You have three <code>.project-card</code> boxes inside a <code>&lt;div class="projects-grid"&gt;</code> container. Where must you write <code>display: flex;</code> to place them side-by-side?',
+        options: [
+          'Inside every .project-card rule',
+          'On the <head> tag',
+          'On the parent .projects-grid container',
+          'On every <button> element'
+        ],
+        correctIndex: 2,
+        explanation: 'Flexbox works on a parent-child relationship: applying display: flex; to the parent container (.projects-grid) arranges its direct children side-by-side.'
+      },
+      {
+        id: 8,
+        part: 'mcq',
+        session: 'Session 9',
+        question: 'Why do we add <code>flex-wrap: wrap;</code> along with <code>min-width: 250px;</code> to Flexbox project cards?',
+        options: [
+          'To hide extra project cards on smartphones',
+          'To force horizontal scrolling on wide desktop monitors',
+          'To center text inside <header>',
+          'To let cards wrap cleanly onto a new row on narrow screens instead of getting squished'
+        ],
+        correctIndex: 3,
+        explanation: 'By default, Flexbox squeezes all items onto one row. flex-wrap: wrap; allows cards wider than the available screen space to drop neatly onto the next line.'
+      },
+      {
+        id: 9,
+        part: 'mcq',
+        session: 'Session 10',
+        question: 'Why should <code>&lt;script src="script.js"&gt;&lt;/script&gt;</code> be placed right before the closing <code>&lt;/body&gt;</code> tag?',
+        options: [
+          'Because browsers ignore \u003Cscript> tags placed inside <head>',
+          'So all HTML elements load first before JavaScript runs',
+          'Because CSS files stop working if \u003Cscript> is above them',
+          'So console.log() appears directly on the webpage'
+        ],
+        correctIndex: 1,
+        explanation: 'Placing \u003Cscript> right before </body> ensures the browser has parsed all HTML buttons, headings, and inputs before JavaScript tries to select them.'
+      },
+      {
+        id: 10,
+        part: 'mcq',
+        session: 'Session 10',
+        question: 'You are storing a <code>likes</code> counter in JavaScript that starts at <code>0</code> and increases when clicked. Which keyword should you use?',
+        options: [
+          'const likes = 0;',
+          'fixed likes = 0;',
+          'let likes = 0;',
+          'static likes = 0;'
+        ],
+        correctIndex: 2,
+        explanation: 'Use let for variables whose values will change over time (like a counter), and const for values that stay constant.'
+      },
+
+      // --- PART 2: PRACTICAL CODE BUG FIXES (5 QUESTIONS) ---
+      {
+        id: 11,
+        part: 'bug',
+        session: 'Session 10 • Bug #1 (index.html Line 5)',
+        question: '<strong>Bug #1:</strong> Look at Line 5 of <code>index.html</code>. What is wrong with <code>&lt;script src="script.js"&gt;&lt;/script&gt;</code>?',
+        options: [
+          'It is inside <head> instead of right before </body>',
+          'The attribute should be href="script.js" instead of src',
+          'JavaScript files must be linked using <link rel="js">'
+        ],
+        correctIndex: 0,
+        explanation: 'Moving \u003Cscript src="script.js">\u003C/script> right before </body> guarantees all HTML elements exist in the DOM before your script executes.'
+      },
+      {
+        id: 12,
+        part: 'bug',
+        session: 'Session 2–3 • Bug #2 (index.html Line 9)',
+        question: '<strong>Bug #2:</strong> Look at Line 9 of <code>index.html</code>: <code>&lt;img src="avatar.png"&gt;</code>. What essential attribute is missing?',
+        options: [
+          'href="avatar.png" so the browser knows where to find it',
+          'alt="Developer profile photo" for accessibility and broken-image fallback',
+          'target="_blank" so the image loads properly'
+        ],
+        correctIndex: 1,
+        explanation: 'Every <img> tag should include an alt attribute describing the image for screen readers and in case the image file fails to load.'
+      },
+      {
+        id: 13,
+        part: 'bug',
+        session: 'Session 3 • Bug #3 (index.html Line 11)',
+        question: '<strong>Bug #3:</strong> Look at Line 11 of <code>index.html</code>: <code>target="blank"</code>. How do you fix this link so it opens in a new tab?',
+        options: [
+          'Change it to target="_blank" (with an underscore)',
+          'Change it to open="new"',
+          'Move the target attribute inside the <head> tag'
+        ],
+        correctIndex: 0,
+        explanation: 'Without the leading underscore, target="blank" looks for a named frame called "blank". target="_blank" is the standard keyword to open a new tab.'
+      },
+      {
+        id: 14,
+        part: 'bug',
+        session: 'Session 8 • Bug #4 (style.css Line 6)',
+        question: '<strong>Bug #4:</strong> Look at <code>.projects-grid</code> on Line 6 of <code>style.css</code>. Why are <code>flex-wrap: wrap;</code> and <code>gap: 20px;</code> not working?',
+        options: [
+          'gap only works when written in percentages (%)',
+          'display: flex; is missing from .projects-grid',
+          'flex-wrap must be written inside .project-card instead'
+        ],
+        correctIndex: 1,
+        explanation: 'Flexbox properties like flex-wrap and gap only take effect after you activate Flexbox on the container with display: flex;.'
+      },
+      {
+        id: 15,
+        part: 'bug',
+        session: 'Session 7 • Bug #5 (style.css Line 14)',
+        question: '<strong>Bug #5:</strong> Look at Line 14 of <code>style.css</code>: <code>border-radius: 50px;</code> on a <code>120px × 120px</code> image. How do you make it a true circle?',
+        options: [
+          'Change 50px to 50%',
+          'Change border-radius to box-radius: 120px',
+          'Add border-circle: true;'
+        ],
+        correctIndex: 0,
+        explanation: '50px only rounds the corners slightly on a 120px box. Using a percentage value of border-radius: 50%; creates a complete circle.'
+      }
+    ];
+
+    // --- APPLICATION STATE ---
+    let studentName = '';
+    let userAnswers = {}; // Maps question.id -> selected option index
+    let timerInterval = null;
+    let secondsElapsed = 0;
+
+    // --- DOM ELEMENTS ---
+    const startScreen = document.getElementById('startScreen');
+    const examScreen = document.getElementById('examScreen');
+    const resultScreen = document.getElementById('resultScreen');
+    const startForm = document.getElementById('startForm');
+    const studentNameInput = document.getElementById('studentNameInput');
+    const nameError = document.getElementById('nameError');
+    const mcqContainer = document.getElementById('mcqContainer');
+    const bugContainer = document.getElementById('bugContainer');
+    const progressWrapper = document.getElementById('progressWrapper');
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
+    const progressPercent = document.getElementById('progressPercent');
+    const timerBadge = document.getElementById('timerBadge');
+    const timerDisplay = document.getElementById('timerDisplay');
+    const submitExamBtn = document.getElementById('submitExamBtn');
+    const unansweredWarning = document.getElementById('unansweredWarning');
+    const unansweredCount = document.getElementById('unansweredCount');
+    const jumpUnansweredBtn = document.getElementById('jumpUnansweredBtn');
+    const forceSubmitBtn = document.getElementById('forceSubmitBtn');
+    const reviewContainer = document.getElementById('reviewContainer');
+    const copyResultBtn = document.getElementById('copyResultBtn');
+    const retakeBtn = document.getElementById('retakeBtn');
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const sunIcon = document.getElementById('sunIcon');
+    const moonIcon = document.getElementById('moonIcon');
+
+    // --- THEME TOGGLE LOGIC ---
+    function syncThemeIcons() {
+      const isDark = document.documentElement.classList.contains('dark');
+      sunIcon.classList.toggle('hidden', !isDark);
+      moonIcon.classList.toggle('hidden', isDark);
+    }
+    syncThemeIcons();
+
+    themeToggleBtn.addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      syncThemeIcons();
+    });
+
+    // --- TOAST HELPER (No alert() used anywhere) ---
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toastMessage');
+      toastMessage.textContent = message;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2800);
+    }
+
+    // --- FORMAT TIMER ---
+    function formatTime(totalSecs) {
+      const mins = String(Math.floor(totalSecs / 60)).padStart(2, '0');
+      const secs = String(totalSecs % 60).padStart(2, '0');
+      return `${mins}:${secs}`;
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      secondsElapsed = 0;
+      timerDisplay.textContent = '00:00';
+      timerBadge.classList.remove('hidden');
+      timerBadge.classList.add('flex');
+      timerInterval = setInterval(() => {
+        secondsElapsed++;
+        timerDisplay.textContent = formatTime(secondsElapsed);
+      }, 1000);
+    }
+
+    // --- RENDER QUESTIONS ---
+    function renderQuestions() {
+      mcqContainer.innerHTML = '';
+      bugContainer.innerHTML = '';
+
+      EXAM_QUESTIONS.forEach((q) => {
+        const card = document.createElement('div');
+        card.id = `question-card-${q.id}`;
+        card.className =
+          'bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-7 shadow-sm transition-all';
+
+        const badgeColor =
+          q.part === 'mcq'
+            ? 'bg-sky-500/10 text-sky-600 dark:text-sky-400'
+            : 'bg-rose-500/10 text-rose-600 dark:text-rose-400';
+
+        // Build option buttons safely
+        const optionsHtml = q.options
+          .map((optText, idx) => {
+            const letter = String.fromCharCode(65 + idx); // A, B, C, D
+            return `
+              <button
+                type="button"
+                data-qid="${q.id}"
+                data-oidx="${idx}"
+                class="option-btn w-full text-left p-3.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 hover:border-sky-400 dark:hover:border-sky-500 transition flex items-start gap-3.5 group"
+              >
+                <span class="option-letter w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 flex items-center justify-center text-xs font-bold shrink-0 group-hover:border-sky-400 transition">
+                  ${letter}
+                </span>
+                <span class="text-sm sm:text-base font-medium leading-snug pt-0.5 font-mono-inline">${escapeHtml(optText)}</span>
+              </button>
+            `;
+          })
+          .join('');
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full ${badgeColor}">
+              Question ${q.id} • ${q.session}
+            </span>
+            <span id="status-pill-${q.id}" class="text-xs font-medium text-slate-400">
+              Unanswered
+            </span>
+          </div>
+          <h3 class="text-base sm:text-lg font-bold leading-relaxed mb-5">
+            ${q.question}
+          </h3>
+          <div class="space-y-2.5">
+            ${optionsHtml}
+          </div>
+        `;
+
+        if (q.part === 'mcq') {
+          mcqContainer.appendChild(card);
+        } else {
+          bugContainer.appendChild(card);
+        }
+      });
+
+      // Attach click listeners to all option buttons
+      document.querySelectorAll('.option-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const qid = Number(btn.getAttribute('data-qid'));
+          const oidx = Number(btn.getAttribute('data-oidx'));
+          selectOption(qid, oidx);
+        });
+      });
+    }
+
+    // Escape HTML angle brackets inside option labels so tag examples render cleanly as text
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    // --- HANDLE OPTION SELECTION ---
+    function selectOption(questionId, optionIndex) {
+      userAnswers[questionId] = optionIndex;
+
+      // Update visual state for this question's buttons
+      const card = document.getElementById(`question-card-${questionId}`);
+      const buttons = card.querySelectorAll('.option-btn');
+      buttons.forEach((btn) => {
+        const idx = Number(btn.getAttribute('data-oidx'));
+        const letterBadge = btn.querySelector('.option-letter');
+        if (idx === optionIndex) {
+          btn.classList.add('border-sky-500', 'bg-sky-500/10', 'dark:bg-sky-500/15', 'ring-2', 'ring-sky-500/30');
+          btn.classList.remove('border-slate-200', 'dark:border-slate-800');
+          letterBadge.classList.add('bg-sky-500', 'text-white', 'border-sky-500');
+        } else {
+          btn.classList.remove('border-sky-500', 'bg-sky-500/10', 'dark:bg-sky-500/15', 'ring-2', 'ring-sky-500/30');
+          btn.classList.add('border-slate-200', 'dark:border-slate-800');
+          letterBadge.classList.remove('bg-sky-500', 'text-white', 'border-sky-500');
+        }
+      });
+
+      // Update pill & remove any highlight warning
+      const pill = document.getElementById(`status-pill-${questionId}`);
+      pill.textContent = 'Answered ✓';
+      pill.className = 'text-xs font-bold text-emerald-500';
+      card.classList.remove('ring-2', 'ring-amber-500');
+
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const answeredCount = Object.keys(userAnswers).length;
+      const total = EXAM_QUESTIONS.length;
+      const pct = Math.round((answeredCount / total) * 100);
+
+      progressText.textContent = `${answeredCount} of ${total} answered`;
+      progressPercent.textContent = `${pct}%`;
+      progressBar.style.width = `${pct}%`;
+
+      if (answeredCount === total) {
+        unansweredWarning.classList.add('hidden');
+      }
+    }
+
+    // --- START EXAM EVENT ---
+    startForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const cleanedName = studentNameInput.value.trim();
+      if (!cleanedName) {
+        nameError.classList.remove('hidden');
+        studentNameInput.focus();
+        return;
+      }
+      nameError.classList.add('hidden');
+      studentName = cleanedName;
+
+      // Reset state and launch exam
+      userAnswers = {};
+      renderQuestions();
+      updateProgress();
+
+      startScreen.classList.add('hidden');
+      resultScreen.classList.add('hidden');
+      examScreen.classList.remove('hidden');
+      progressWrapper.classList.remove('hidden');
+
+      startTimer();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // --- SUBMIT & GRADING LOGIC ---
+    submitExamBtn.addEventListener('click', () => {
+      const total = EXAM_QUESTIONS.length;
+      const answered = Object.keys(userAnswers).length;
+      const missing = total - answered;
+
+      if (missing > 0) {
+        unansweredCount.textContent = missing;
+        unansweredWarning.classList.remove('hidden');
+        unansweredWarning.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      gradeAndShowResults();
+    });
+
+    jumpUnansweredBtn.addEventListener('click', () => {
+      const firstMissing = EXAM_QUESTIONS.find((q) => userAnswers[q.id] === undefined);
+      if (firstMissing) {
+        const card = document.getElementById(`question-card-${firstMissing.id}`);
+        card.classList.add('ring-2', 'ring-amber-500');
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    });
+
+    forceSubmitBtn.addEventListener('click', () => {
+      gradeAndShowResults();
+    });
+
+    function gradeAndShowResults() {
+      clearInterval(timerInterval);
+      unansweredWarning.classList.add('hidden');
+      progressWrapper.classList.add('hidden');
+      examScreen.classList.add('hidden');
+      resultScreen.classList.remove('hidden');
+
+      let score = 0;
+      reviewContainer.innerHTML = '';
+
+      EXAM_QUESTIONS.forEach((q) => {
+        const chosenIdx = userAnswers[q.id];
+        const isCorrect = chosenIdx === q.correctIndex;
+        if (isCorrect) score++;
+
+        const userChoiceText =
+          chosenIdx !== undefined ? escapeHtml(q.options[chosenIdx]) : 'No answer selected';
+        const correctChoiceText = escapeHtml(q.options[q.correctIndex]);
+
+        const reviewCard = document.createElement('div');
+        reviewCard.className = `p-5 sm:p-6 rounded-2xl border ${
+          isCorrect
+            ? 'bg-white dark:bg-slate-900 border-emerald-500/40'
+            : 'bg-white dark:bg-slate-900 border-rose-500/40'
+        }`;
+
+        reviewCard.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Question ${q.id} • ${q.session}
+            </span>
+            <span class="px-3 py-1 rounded-full text-xs font-extrabold ${
+              isCorrect
+                ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
+            }">
+              ${isCorrect ? '✓ Correct (+1)' : '✕ Incorrect (0)'}
+            </span>
+          </div>
+          <p class="font-bold text-sm sm:text-base mb-3">${q.question}</p>
+          <div class="space-y-1.5 text-xs sm:text-sm mb-3">
+            <p class="${isCorrect ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
+              <strong>Your Answer:</strong> <span class="font-mono">${userChoiceText}</span>
+            </p>
+            ${
+              !isCorrect
+                ? `<p class="text-emerald-600 dark:text-emerald-400"><strong>Correct Answer:</strong> <span class="font-mono">${correctChoiceText}</span></p>`
+                : ''
+            }
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            <strong>Why:</strong> ${escapeHtml(q.explanation)}
+          </div>
+        `;
+        reviewContainer.appendChild(reviewCard);
+      });
+
+      const total = EXAM_QUESTIONS.length;
+      const pct = Math.round((score / total) * 100);
+      const passed = pct >= 80;
+      const timeStr = formatTime(secondsElapsed);
+
+      document.getElementById('finalScoreText').textContent = `${score} / ${total}`;
+      document.getElementById('finalPercentText').textContent = `${pct}%`;
+      document.getElementById('finalTimeText').textContent = timeStr;
+
+      const statusEl = document.getElementById('finalStatusText');
+      statusEl.textContent = passed ? 'PASSED' : 'REVIEW';
+      statusEl.className = `text-2xl sm:text-3xl font-extrabold ${passed ? 'text-emerald-500' : 'text-amber-500'}`;
+
+      const badgeEl = document.getElementById('resultBadge');
+      if (passed) {
+        badgeEl.className = 'inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider mb-4 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400';
+        badgeEl.textContent = '★ Ready for JavaScript Interactivity!';
+        document.getElementById('resultStudentHeading').textContent = `Congratulations, ${studentName}!`;
+        document.getElementById('resultSubtext').textContent =
+          'You mastered HTML structure, CSS Flexbox, responsive design, and JavaScript variables. Copy your score below to share your progress!';
+      } else {
+        badgeEl.className = 'inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider mb-4 bg-amber-500/15 text-amber-600 dark:text-amber-400';
+        badgeEl.textContent = 'Keep Practicing • Review Missed Topics';
+        document.getElementById('resultStudentHeading').textContent = `Good effort, ${studentName}!`;
+        document.getElementById('resultSubtext').textContent =
+          'Review the explanations below for the questions you missed, then retake the exam anytime to hit 80% or higher.';
+      }
+
+      // Store summary text for clipboard button
+      copyResultBtn.dataset.summary = `🎓 Sessions 1–10 Checkpoint Exam Result\nStudent: ${studentName}\nScore: ${score}/${total} (${pct}%) — ${passed ? 'PASSED ✅' : 'Needs Review 📚'}\nTime Taken: ${timeStr}`;
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // --- COPY RESULT TO CLIPBOARD (Using document.execCommand('copy') for compatibility) ---
+    copyResultBtn.addEventListener('click', () => {
+      const textToCopy = copyResultBtn.dataset.summary || '';
+      const tempInput = document.createElement('textarea');
+      tempInput.value = textToCopy;
+      tempInput.style.position = 'fixed';
+      tempInput.style.opacity = '0';
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast('Score summary copied! Paste it in the course Q&A.');
+      } catch (err) {
+        showToast('Could not copy automatically—please select and copy manually.');
+      }
+      document.body.removeChild(tempInput);
+    });
+
+    // --- RETAKE EXAM ---
+    retakeBtn.addEventListener('click', () => {
+      userAnswers = {};
+      renderQuestions();
+      updateProgress();
+      resultScreen.classList.add('hidden');
+      examScreen.classList.remove('hidden');
+      progressWrapper.classList.remove('hidden');
+      startTimer();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  </script>
+</body>
+</html>
